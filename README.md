@@ -21,6 +21,9 @@ Ohne weitere Angaben nimmt die Karte Zähler, Geräte und Preise aus den **Energ
 ## Was die Karte zeigt
 
 - **Zeitraum** oben umschaltbar: letzte 12 Monate, laufendes Jahr oder Vorjahr.
+- **⟳ oben rechts:** holt die Werte neu und dreht sich, bis alles gerechnet ist; darunter steht immer
+  „Zuletzt aktualisiert: TT.MM.JJJJ, HH:MM Uhr“. Von selbst holt die Karte neue Werte, wenn die letzten älter als
+  eine Stunde sind.
 - **Kacheln:** Verbrauch (mit kWh am Tag), Kosten gesamt (davon Kaufstrom), gespart durch PV und Akku, Eingespeist
   mit Vergütung. Darunter ein Balken mit den Anteilen von Kaufstrom, Solarstrom und Batteriestrom.
 - **Tabelle:** je Zeile Gesamt, Anteil, Kaufstrom, Solarstrom und Batteriestrom (je kWh und €), Kosten und Info.
@@ -31,7 +34,8 @@ Ohne weitere Angaben nimmt die Karte Zähler, Geräte und Preise aus den **Energ
 - **Info:** Ein Tipp öffnet die Details: seit wann gemessen wird, ob der Zeitraum vollständig ist, verworfene
   Zählersprünge, nachgeholte Werte – und bei Lücken die Wahl, wie ergänzt wird: „Nicht hochrechnen“,
   „Gleichmäßig“ (für Dauerläufer wie Kühlschrank oder Aquarium) oder „Wie Hausverbrauch“ (für Geräte, die im Winter
-  mehr brauchen). Auf Wunsch sucht die Karte auch die erste Messung überhaupt.
+  mehr brauchen). Auf Wunsch sucht die Karte auch die erste Messung überhaupt. Unten in den Details steht
+  „Zuklappen“.
 - **Unten:** mit welchen Preisen bewertet wurde, Stand der Daten und „Zwischenspeicher leeren“.
 
 ## Rechnung
@@ -120,6 +124,23 @@ referenz:
 Abgeschlossene Monate und der laufende Monat bis gestern liegen im Browser (IndexedDB); geholt wird nur der Rest.
 Beim Öffnen zeigt die Karte sofort das zuletzt berechnete Ergebnis (blass, „Stand … · wird aktualisiert …“) und
 rechnet im Hintergrund neu. „Zwischenspeicher leeren“ unten in der Karte holt alles neu.
+
+## Erklärung in der Karte
+
+Unter der Tabelle erklären „Wichtig zu wissen“ und „So liest du die Karte“ (beide zugeklappt), was die Karte zeigt
+und wie sie rechnet – neue Funktionen sind dort mit „neu in …“ markiert. Was aufgeklappt ist, bleibt beim
+Neuzeichnen offen.
+
+## Markieren und kopieren
+
+Texte und Zahlen lassen sich markieren – am Handy lange antippen, am Rechner mit der Maus ziehen oder doppelt
+klicken – und dann wie gewohnt kopieren. Home Assistant sperrt das im Dashboard sonst. Solange etwas markiert ist,
+zeichnet die Karte nicht neu, damit die Markierung bleibt; danach holt sie es nach.
+
+## Ansicht bleibt stehen
+
+Was du antippst – „Info“, einen Haken, einen Zeitraum –, bleibt beim Neuzeichnen an seiner Stelle auf dem
+Bildschirm; die Seite springt nicht nach oben.
 
 ## Hinweise
 

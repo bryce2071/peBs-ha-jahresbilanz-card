@@ -4,7 +4,7 @@ Karte `custom:pebs-jahresbilanz-card` („peBs Jahresbilanz Strom“). Alles ste
 (reines JavaScript mit Shadow DOM, ohne Bibliotheken). Bis 28.12.2026 lag die Karte nur als Handkopie in Home
 Assistant (`www/peBs-jahresbilanz-card/`); seitdem kommt sie über den Marketplace aus diesem Repo.
 
-## Was die Karte kann (Stand 1.2.0)
+## Was die Karte kann (Stand 1.3.0)
 
 - **Jahresbilanz:** Hausverbrauch je Stunde aus der Langzeitstatistik = Summe `plus` − Summe `minus`, aufgeteilt in
   Kaufstrom (Netzbezug, höchstens der Verbrauch), Batteriestrom (Akku-Entladung, höchstens der Rest) und Solarstrom
@@ -28,6 +28,9 @@ Assistant (`www/peBs-jahresbilanz-card/`); seitdem kommt sie über den Marketpla
   je Statistik und Monat, laufender Monat mit `|teil`); beim Öffnen sofort das letzte Ergebnis aus `localStorage`
   (`|bild|<zeitraum>`, höchstens 400 KB, blass mit „Stand … · wird aktualisiert …“, Klicks bis zu frischen Daten
   gesperrt). „Zeitraum beim Öffnen“ (`zeitraum`: `12m`, `jahr`, `vorjahr`, `zuletzt`).
+- **Gemeinsame peBs-Bausteine** (ab 1.3.0): Position halten, Markieren und kopieren, animierter ⟳ mit
+  „Zuletzt aktualisiert: …“, zugeklappte Erklärungen „Wichtig zu wissen“ und „So liest du die Karte“, „Zuklappen“
+  unten in jeder aufgeklappten Info – siehe unten.
 
 ## Aufbau (`peBs-jahresbilanz-card.js`)
 
@@ -45,6 +48,9 @@ Assistant (`www/peBs-jahresbilanz-card/`); seitdem kommt sie über den Marketpla
 | Gemerkte Auswahl, letztes Ergebnis | `_ladeUi()`/`_speichereUi()`, `_bildLesen()`/`_bildSpeichern()`, Schlüssel `_speicherSchluessel()` |
 | Zeichnen | `_render()` → `_htmlInhalt()`, `_htmlZeile()`, `_htmlInfo()`, `_htmlDetail()` |
 | Klicks | `_klick()` (`data-akt`: zeitraum, info, hoch, alle, neu, cache, beginn), Haken `_aenderung()` |
+| Knopf ⟳ | `_aktualisieren()` (wartet auf `_ladeLauf`, Antwort true bzw. Fehlertext), Klick über `PebsAktualisieren.aktualisieren()` |
+| Erklärungen | `_hilfe()` (Baustein), Inhalte in `_hilfeHtml()` |
+| Gemeinsame Bausteine | `PebsPosition`, `PebsAktualisieren`, `pebsStand`, `PebsMarkieren` in `definiereKarte()` vor der Karte |
 | Tests ohne Browser | `globalThis.PebsJahresbilanz` am Dateiende |
 
 - Einstellungen stehen im Kopf der Datei, in `LABELS`/`getConfigForm()` und in der README – alles mitpflegen.
@@ -71,7 +77,9 @@ Assistant (`www/peBs-jahresbilanz-card/`); seitdem kommt sie über den Marketpla
 - Darstellung: Karte headless in Chrome (Playwright) mit nachgebautem `hass` laden; `callWS` beantwortet
   `energy/get_prefs` und `recorder/statistics_during_period` (Typen `change` und `state`). Uhr mit
   `page.clock.setFixedTime`, `timezoneId: "Europe/Berlin"`, Seite über `page.route` ausliefern (sonst weder
-  `localStorage` noch IndexedDB). Breiten 680 px und 360 px, hell und dunkel prüfen.
+  `localStorage` noch IndexedDB). Breiten 680 px und 360 px, hell und dunkel prüfen. Bei 1.3.0 geprüft: ⟳ dreht sich
+  beim Drücken und beim Laden im Hintergrund, danach ✓ und neue Zeit; Erklärungen bleiben beim Neuzeichnen offen;
+  „Zuklappen“ schließt die Info; bei markiertem Text wartet das Neuzeichnen; keine Fehler in der Konsole.
 
 ## Versionsnummern und Releases
 
@@ -98,11 +106,27 @@ Das Repo ist öffentlich. Seit 6.12.2026 gilt (so für alle peBs-Repos festgeleg
   Adressen, Koordinaten, Kennzeichen, Vertrags- oder Versichertennummern, Zugangsdaten oder Messwerte. Die
   Stundenreihen in `test/` sind erfunden.
 
-## Noch nicht eingebaut (Grundregeln aller peBs-Karten, Stand 1.2.0)
+## Gemeinsame peBs-Bausteine (ab 1.3.0)
 
-- Zugeklappte Erklärung in der Karte („So liest du die Karte“), neue Funktionen dort mit „neu in x.y“.
-- `PebsPosition` (Angetipptes bleibt an seiner Stelle) und `PebsMarkieren` (Texte und Zahlen markieren und kopieren).
-- Aktualisieren-Knopf als `PebsAktualisieren` mit Zeile „Zuletzt aktualisiert: …“ (`pebsStand`) – bisher eigener
-  ↻-Knopf „Neu laden“ und unten „Stand …“.
-- Beim Einbauen die Bausteine unverändert aus einer aktuellen Karte übernehmen (z. B. peBs-hausverbrauch-balken-card,
-  peBs-ha-einkaeufe) und hier sowie in der README beschreiben.
+Die Bausteine stehen in `definiereKarte()` vor der Karte und sind in allen peBs-Karten gleich – hier nicht für sich
+ändern, sondern aus einer aktuellen Karte übernehmen (Stand 28.12.2026 aus peBs-ha-einkaeufe) und Änderungen in allen
+Karten mitziehen.
+
+- **Position halten** (`PebsPosition`): `PebsPosition.anbinden(this.shadowRoot)` direkt nach `attachShadow`. Der
+  Baustein fängt `shadowRoot.innerHTML = …` in `_render()` ab und hält die Höhe der Karte, bis die neue `ha-card` ihren
+  Inhalt zeigt; Angetipptes bleibt beim Neuzeichnen an seiner Stelle. Von selbst nie nach oben rollen (kein
+  `scrollIntoView` mit `block: "start"`), höchstens `PebsPosition.zeigen(el)`.
+- **Markieren und kopieren** (`PebsMarkieren`): `this._mk = new PebsMarkieren(this.shadowRoot, { aktionen:
+  "[data-akt]" })` – Elemente mit `data-akt` tun selbst etwas (dort kein Zettel). `_render()` beginnt mit
+  `if (this._mk.halten(() => this._render())) return;`: Solange etwas markiert ist, wird nicht neu gezeichnet.
+- **Aktualisieren-Knopf** (`PebsAktualisieren`, `pebsStand`): ⟳ im Kopf mit `data-pebs-ak` (`"laeuft"`, solange
+  `_laedt`), darunter `.stand` = `pebsStand(_erfolgUm)` bzw. die Zeit des gespeicherten Bilds. Die Links „Erneut
+  versuchen“ laden ohne Animation.
+- **Erklärungen** (`_hilfe(key, titel, punkte)`, `<details class="pebs-hilfe">`, Aufgeklapptes bleibt offen):
+  „Wichtig zu wissen“ und „So liest du die Karte“ unter der Tabelle (`_hilfeHtml()`). Bei jeder neuen Funktion dort
+  einen Punkt mit „neu in x.y“ ergänzen – und in der README.
+- **Zuklappen:** Jede aufgeklappte Info hat unten „Zuklappen“ (`data-akt="info"`), oben schließt die Info-Zelle.
+
+Bewusst nicht eingebaut: `PebsLeeren` (keine eigenen Eingabefelder – der Bearbeiten-Dialog ist der von HA),
+`PebsSpeichern` (die Karte speichert nichts in HA), „Weitergeben“/„Claude fragen“/`PebsVerbund` (keine Einträge,
+die weitergegeben werden).
