@@ -67,7 +67,7 @@ Assistant (`www/peBs-jahresbilanz-card/`); seitdem kommt sie über den Marketpla
   Energie-Einstellungen stehen seit 5.12.2026 die FSZ-Zähler, deren Summen bei Lesekopf-Aussetzern springen können.
 - Installiert über den Marketplace unter `www/community/peBs-jahresbilanz-card/`.
 - Geplant: die Grundlast-Zeile soll den geprüften Wert aus peBs Grundlast übernehmen, sobald es den gibt – was dabei
-  zu beachten ist, steht in der CLAUDE.md von peBs-Grundlast, Abschnitt „Anzeige“.
+  zu beachten ist, steht in der CLAUDE.md von peBs-ha-grundlastberechnung, Abschnitt „Anzeige“.
 
 ## Testen
 
@@ -83,6 +83,8 @@ Assistant (`www/peBs-jahresbilanz-card/`); seitdem kommt sie über den Marketpla
 
 ## Versionsnummern und Releases
 
+- Umbenannt am 28.12.2026: Das Repo hieß bis dahin `peBs-jahresbilanz-card`. GitHub leitet alte Adressen weiter; der Marketplace
+  behält in Home Assistant Ordner, Domain und Karten-Adresse unverändert – dort heißt also nichts neu.
 - Jede Änderung an `peBs-jahresbilanz-card.js` bekommt eine neue Versionsnummer `x.y.z` (`VERSION` in der Datei):
   Fehlerbehebung → z, neue Funktion → y, große Umstellung → x.
 - Nach dem Push auf `main` legt die Action „Release“ (`.github/workflows/release.yml`) Tag und GitHub-Release mit
@@ -90,7 +92,7 @@ Assistant (`www/peBs-jahresbilanz-card/`); seitdem kommt sie über den Marketpla
   Betreff „x.y.z: Was ist neu“ und darunter kurz auf Deutsch, was sich ändert. Tags und Releases nicht von Hand
   anlegen oder verschieben.
 - In Home Assistant installieren: warten, bis
-  `gh api repos/bryce2071/peBs-jahresbilanz-card/releases --jq '.[0].tag_name'` die Nummer zeigt, dann im
+  `gh api repos/bryce2071/peBs-ha-jahresbilanz-card/releases --jq '.[0].tag_name'` die Nummer zeigt, dann im
   Marketplace `update_information` und `download` mit genau dieser Nummer (nie den Zweig `main`), danach App bzw.
   Browser neu laden. Ein HA-Neustart ist nicht nötig.
 - `hacs.json` nur mit Schlüsseln aus der HACS-Doku (kein `render_readme`, das lehnt die Prüfung ab).

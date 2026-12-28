@@ -12,7 +12,7 @@ interface.*
 ## Installation
 
 1. **Einstellungen → Marketplace → Über Link hinzufügen** und
-   `https://github.com/bryce2071/peBs-jahresbilanz-card` eintragen (Typ *Dashboard*), dann
+   `https://github.com/bryce2071/peBs-ha-jahresbilanz-card` eintragen (Typ *Dashboard*), dann
    **peBs Jahresbilanz Strom** herunterladen. Die Ressource trägt der Marketplace selbst ein.
 2. Browser bzw. App einmal neu laden. Danach steht die Karte in der Kartenauswahl.
 
